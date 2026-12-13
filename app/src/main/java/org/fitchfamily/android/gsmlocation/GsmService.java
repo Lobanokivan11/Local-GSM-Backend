@@ -3,6 +3,8 @@ package org.fitchfamily.android.gsmlocation;
 import android.content.Context;
 import android.location.Location;
 import android.os.Build;
+import android.os.SystemClock;
+import android.telephony.CellInfo;
 import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyManager;
 import android.util.Log;
@@ -14,7 +16,6 @@ import org.microg.nlp.api.LocationBackendService;
 import java.util.List;
 
 import static org.fitchfamily.android.gsmlocation.LogUtils.makeLogTag;
-import org.fitchfamily.android.gsmlocation.Settings;
 
 public class GsmService extends LocationBackendService {
     private static final String TAG = makeLogTag("service");
@@ -23,10 +24,19 @@ public class GsmService extends LocationBackendService {
     private TelephonyManager.CellInfoCallback cellInfoCallback = null;
     private TelephonyManager tm = null;
     private Location lastKnownLocation = null;
-    private Boolean seenCellInfoChanged = false;
+    private boolean seenCellInfoChanged = false;
     private Context context = null;
 
-    private synchronized void processCellInfo(@Nullable List<android.telephony.CellInfo> cellInfo) {
+    final PhoneStateListener listener = new PhoneStateListener() {
+        @Override
+        public void onCellInfoChanged(List<CellInfo> cellInfo) {
+            if (DEBUG) Log.d(TAG, "onCellInfoChanged(): " + (cellInfo != null ? cellInfo.toString() : "null"));
+            processCellInfo(cellInfo);
+        }
+    };
+
+    private synchronized void processCellInfo(@Nullable List<CellInfo> cellInfo) {
+        if (th == null || context == null) return;
         Location location = th.getLocationEstimate(cellInfo);
         boolean rememberLastKnownLocation = Settings.with(context).rememberLastKnownLocation();
         if (location != null || !rememberLastKnownLocation) {
@@ -37,18 +47,6 @@ public class GsmService extends LocationBackendService {
         }
     }
 
-    final PhoneStateListener listener = new PhoneStateListener() {
-        @Override
-        public void onCellInfoChanged(List<android.telephony.CellInfo> cellInfo) {
-            if (DEBUG) Log.d(TAG, "onCellInfoChanged(): " + cellInfo.toString());
-            Location location = th.getLocationEstimate(cellInfo);
-            Boolean rememberLastKnownLocation = Settings.with(context).rememberLastKnownLocation();
-            if (location != null || !rememberLastKnownLocation) 
-                lastKnownLocation = location;
-            seenCellInfoChanged = true;
-        }
-    };
-
     @Override
     protected synchronized Location update() {
         if (DEBUG) Log.d(TAG, "update()");
@@ -57,7 +55,7 @@ public class GsmService extends LocationBackendService {
             if (cellInfoCallback == null) {
                 cellInfoCallback = new TelephonyManager.CellInfoCallback() {
                     @Override
-                    public void onCellInfo(@Nullable List<android.telephony.CellInfo> cellInfo) {
+                    public void onCellInfo(@Nullable List<CellInfo> cellInfo) {
                         if (DEBUG) Log.v(TAG, "onCellInfo() callback!");
                         processCellInfo(cellInfo);
                     }
@@ -68,11 +66,12 @@ public class GsmService extends LocationBackendService {
                         Log.e(TAG, "onError() code: " + errorCode + ", detail: " + msg);
                     }
                 };
-                try {
-                    tm.requestCellInfoUpdate(getMainExecutor(), cellInfoCallback);
-                } catch (SecurityException e) {
-                    Log.e(TAG, "Missing location permission for requestCellInfoUpdate", e);
-                }
+            }
+            try {
+                tm.requestCellInfoUpdate(getMainExecutor(), cellInfoCallback);
+            } catch (SecurityException e) {
+                Log.e(TAG, "Missing location permission for requestCellInfoUpdate", e);
+            }
         }
 
         if (!seenCellInfoChanged) {
@@ -81,9 +80,11 @@ public class GsmService extends LocationBackendService {
 
         if (lastKnownLocation != null) {
             lastKnownLocation.setTime(System.currentTimeMillis());
-            lastKnownLocation.setElapsedRealtimeNanos(android.os.SystemClock.elapsedRealtimeNanos());
+            if (Build.VERSION.SDK_INT >= 17) {
+                lastKnownLocation.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+            }
         }
-        return (lastKnownLocation);
+        return lastKnownLocation;
     }
 
     @Override
@@ -92,15 +93,21 @@ public class GsmService extends LocationBackendService {
         context = getApplicationContext();
         th = new TelephonyHelper(context);
         tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (tm != null && Build.VERSION.SDK_INT >= 29)
-            tm.listen(listener, PhoneStateListener.LISTEN_CELL_INFO);
-
+        if (tm != null && Build.VERSION.SDK_INT >= 29) {
+            try {
+                tm.listen(listener, PhoneStateListener.LISTEN_CELL_INFO);
+            } catch (SecurityException e) {
+                Log.e(TAG, "Missing permission for PhoneStateListener", e);
+            }
+        }
     }
 
+    @Override
     protected synchronized void onClose() {
         if (DEBUG) Log.d(TAG, "onClose()");
-        if (tm != null && Build.VERSION.SDK_INT >= 29)
+        if (tm != null && Build.VERSION.SDK_INT >= 29) {
             tm.listen(listener, PhoneStateListener.LISTEN_NONE);
+        }
         super.onClose();
     }
 }
