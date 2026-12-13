@@ -26,6 +26,17 @@ public class GsmService extends LocationBackendService {
     private Boolean seenCellInfoChanged = false;
     private Context context = null;
 
+    private synchronized void processCellInfo(@Nullable List<android.telephony.CellInfo> cellInfo) {
+        Location location = th.getLocationEstimate(cellInfo);
+        boolean rememberLastKnownLocation = Settings.with(context).rememberLastKnownLocation();
+        if (location != null || !rememberLastKnownLocation) {
+            lastKnownLocation = location;
+        }
+        if (cellInfo != null && !cellInfo.isEmpty()) {
+            seenCellInfoChanged = true;
+        }
+    }
+
     final PhoneStateListener listener = new PhoneStateListener() {
         @Override
         public void onCellInfoChanged(List<android.telephony.CellInfo> cellInfo) {
@@ -43,31 +54,35 @@ public class GsmService extends LocationBackendService {
         if (DEBUG) Log.d(TAG, "update()");
 
         if (Build.VERSION.SDK_INT >= 29 && tm != null) {
-            if (cellInfoCallback == null)
+            if (cellInfoCallback == null) {
                 cellInfoCallback = new TelephonyManager.CellInfoCallback() {
                     @Override
                     public void onCellInfo(@Nullable List<android.telephony.CellInfo> cellInfo) {
                         if (DEBUG) Log.v(TAG, "onCellInfo() callback!");
+                        processCellInfo(cellInfo);
                     }
 
-                	@Override
-					public void onError(int errorCode, @Nullable Throwable detail) {
-    					String msg = (detail != null) ? detail.getMessage() : "no details";
-    					Log.e(TAG, "onError() code: " + errorCode + ", detail: " + msg);
-					}
+                    @Override
+                    public void onError(int errorCode, @Nullable Throwable detail) {
+                        String msg = (detail != null) ? detail.getMessage() : "no details";
+                        Log.e(TAG, "onError() code: " + errorCode + ", detail: " + msg);
+                    }
                 };
-            tm.requestCellInfoUpdate(getMainExecutor(), cellInfoCallback);
+                try {
+                    tm.requestCellInfoUpdate(getMainExecutor(), cellInfoCallback);
+                } catch (SecurityException e) {
+                    Log.e(TAG, "Missing location permission for requestCellInfoUpdate", e);
+                }
         }
 
         if (!seenCellInfoChanged) {
-            Location location = th.getLocationEstimate(null);
-            Boolean rememberLastKnownLocation = Settings.with(context).rememberLastKnownLocation();
-            if (location != null || !rememberLastKnownLocation) 
-                lastKnownLocation = location;
-         }
+            processCellInfo(null);
+        }
 
-        if (lastKnownLocation != null) 
+        if (lastKnownLocation != null) {
             lastKnownLocation.setTime(System.currentTimeMillis());
+            lastKnownLocation.setElapsedRealtimeNanos(android.os.SystemClock.elapsedRealtimeNanos());
+        }
         return (lastKnownLocation);
     }
 
