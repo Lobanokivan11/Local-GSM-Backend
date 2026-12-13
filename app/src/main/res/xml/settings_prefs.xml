@@ -1,0 +1,65 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="@string/oci_config">
+        <EditTextPreference
+            android:dialogTitle="@string/oci_api_description"
+            android:key="oci_key_preference"
+            android:maxLength="36"
+            android:title="@string/oci_api_label" />
+        <EditTextPreference
+            android:dialogTitle="@string/oci_url_description"
+            android:key="oci_url_preference"
+            android:maxLength="1024"
+            android:title="@string/oci_url_label" />
+    </PreferenceCategory>
+    
+    <PreferenceCategory android:title="@string/mozilla_config">
+        <EditTextPreference
+            android:dialogTitle="@string/mozilla_url_description"
+            android:key="mozilla_url_preference"
+            android:maxLength="1024"
+            android:title="@string/mozilla_url_label" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/lacells_config">
+        <EditTextPreference
+                android:dialogTitle="@string/lacells_url_description"
+                android:key="lacells_url_preference"
+                android:maxLength="1024"
+                android:title="@string/lacells_url_label" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/filter_title">
+        <EditTextPreference
+            android:defaultValue="@string/mcc_default"
+            android:dialogTitle="@string/mcc_filter_description"
+            android:digits="0123456789,"
+            android:inputType="numberDecimal"
+            android:key="mcc_filter_preference"
+            android:title="@string/mcc_filter_label" />
+        <EditTextPreference
+            android:defaultValue="@string/mnc_default"
+            android:dialogTitle="@string/mnc_filter_description"
+            android:digits="0123456789,"
+            android:inputType="numberDecimal"
+            android:key="mnc_filter_preference"
+            android:title="@string/mnc_filter_label" />
+    </PreferenceCategory>
+    
+    <PreferenceCategory android:title="@string/other_settings_title">
+        <EditTextPreference
+            android:dialogTitle="@string/fixed_accuracy_description"
+            android:digits="0123456789"
+            android:inputType="numberDecimal"
+            android:key="fixed_accuracy_preference"
+            android:title="@string/fixed_accuracy_label" />
+    </PreferenceCategory>
+    
+    <PreferenceCategory android:title="@string/ext_db_location">
+        <EditTextPreference
+            android:dialogTitle="@string/ext_db_description"
+            android:key="ext_db_preference"
+            android:maxLength="1023"
+            android:title="@string/ext_db_label" />
+    </PreferenceCategory>
+    
+</PreferenceScreen>

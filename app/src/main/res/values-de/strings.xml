@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
+    tools:ignore="MissingTranslation">
+    <string name="app_name">GSM Standortdienst</string>
+    <string name="summary">Ortung mittels Telefondatenbank</string>
+
+    <!-- Strings for settings -->
+    <string name="use_mls">Mozilla Standortdienste</string>
+
+    <string name="oci_config">OpenCellID-Konfiguration</string>
+
+    <string name="filter_title">Filtern</string>
+    <string name="mcc_filter_label">MCC Filter</string>
+    <string name="mcc_filter_description">Komma-Getrennte Liste von Mobilen Länder-Code-Nummern (MCC). siehe https://de.wikipedia.org/wiki/Mobile_Country_Code</string>
+
+    <string name="mnc_filter_label">MNC Filter</string>
+    <string name="mnc_filter_description">Komma-getrennte Liste von numerischen MobilNetzwerk-Code-Nummern (MNC). siehe https://de.wikipedia.org/wiki/Mobile_Network_Code</string>
+
+    <string name="ext_db_location">Speicherort der externen Datenbank</string>
+    <string name="ext_db_label">Optionaler Pfad zum Datenbankverzeichnis</string>
+    <string name="ext_db_description">Verzeichnis für die Datenbank.</string>
+
+    <string name="invalid_oci_api_key">Der vorgegebene API-Schlüssel ist ungültig. Gebe einen gültigen ein (oder deaktiviere die OpenCellID Datenquelle).</string>
+
+    <string name="log_MCC_FILTER">MCC Filter:
+        <xliff:g example="42,48" id="MCC filter">%1$s</xliff:g>
+    </string>
+    <string name="log_MCC_WORLD">Keine MCC Filter, nehme alle Länder</string>
+    <string name="log_MNC_FILTER">MNC Filter:
+        <xliff:g example="1,2,3,4" id="MNC filter">%1$s</xliff:g>
+    </string>
+    <string name="log_MNC_WORLD">Keine MNC Filter, nehme alle Netzwerke</string>
+    <string name="log_GETTING_OCID">Abrufen von Mobilfunkmastdaten von OpenCellId …</string>
+    <string name="log_GETTING_MOZ">Abrufen von Mobilfunkmastdaten vom Mozilla Standortdienst …</string>
+    <string name="log_URL">Die URL ist
+        <xliff:g example="http://opencellid.org/downloads/" id="url">%1$s</xliff:g>
+    </string>
+    <string name="log_CONT_LENGTH">Inhaltslänge =
+        <xliff:g example="5535" id=" Inhaltslänge" >%1$s</xliff:g>
+    </string>
+    <string name="log_REC_STATS">
+        Gelesene Einträge:<xliff:g Beispiel="1000" id="gelesene Einträge" >%1$d</xliff:g>,
+        Eingefügt:
+        <xliff:g id="Einträge eingefügt" >%2$d</xliff:g>
+    </string>
+    <string name="log_INDICIES">Erstelle Verzeichnisse für schnelleren Zugriff.</string>
+    <string name="log_TOT_TIME">Gesamtzeit:
+        <xliff:g example="29530" id="Zeit in Millisekunden" >%1$d</xliff:g>
+        Ms
+    </string>
+    <string name="log_FINISHED">Fertig.</string>
+    <string name="log_END_STATS">Gesamtzeit:
+        <xliff:g id="Zeit in Millisekunden" >%1$s</xliff:g>
+        Ms
+        (
+        <xliff:g id="Millisekunden je Eintrag" >%2$s</xliff:g>
+        Ms/ Eintrag)
+    </string>
+
+    <string name="st_CANCELED">ABGEBROCHEN</string>
+
+    <!-- Strings related to requesting/granting permissions -->
+    <string name="notification_location_permission">Berühren um erforderlichen Standortzugriff         zu erlauben.</string>
+    <string name="dialog_location_perm_granted">Jetzt Deaktivieren und Aktiviere wieder den GSM Standortdienst in den UnifiedNlp-Einstellungen, damit es funktioniert. Alternativ können Sie den Standort im             Schnelleinstellungsmenü deaktivieren und erneut aktivieren.</string>
+    <string name="dialog_location_perm_denied">Der Dienst kann keine Informationen über Mobilfunkzellen sammeln und ist nutzlos, bis Sie die Standortgenehmigung erteilen.</string>
+    <string name="preference_grant_permission">Tippen um die erforderliche Berechtigung zu erteilen</string>
+
+    <!-- string for the new UI -->
+    <string name="fragment_settings_title">Einstellungen</string>
+
+    <string name="fragment_update_database_title">Datenbank</string>
+
+    <string name="fragment_update_database_last_update">Letztes Datenbank-Aktualisierung:
+        <xliff:g example="3 minutes ago" id="time" >%1$s</xliff:g>
+    </string>
+    <string name="fragment_update_database_no_database_found">Keine Datenbank gefunden</string>
+    <string name="fragment_update_database_no_permission">Datenbank existiert aber ist nicht
+        lesbar.
+        Modifiziere Berechtigungen für
+        <xliff:g id="file" >%s</xliff:g>
+    </string>
+    <string name="fragment_update_database_start_update">Datenbank Aktualisieren</string>
+    <string name="fragment_update_database_create_database">Erstelle Datenbank</string>
+    <string name="fragment_update_database_show_details">Details anzeigen</string>
+    <string name="fragment_size_database"><xliff:g id="size" >%1$d</xliff:g> Funktürme</string>
+
+    <string name="fragment_update_database_exception_title">Fehler während der Datenbank-Aktualisierung
+    </string>
+
+    <string name="fragment_settings_card_sources_title">Quellen</string>
+
+    <string name="fragment_settings_card_sources_filter_on_phone">Alle Gebiete herunterladen und nur die ausgewählten speichern</string>
+    <string name="fragment_settings_card_sources_filter_remote">Ausgewählte Gebiete von lacells herunterladen</string>
+
+    <string name="fragment_settings_opencellid_error_title">Konnte OpenCellID nicht aktivieren</string>
+    <string name="fragment_settings_opencellid_error_connection">Verbindung fehlgeschlagen</string>
+    <string name="fragment_settings_opencellid_error_day_limit">Versuche es morgen wieder</string>
+
+    <string name="activity_main_libraries">Externe Bibliotheken</string>
+
+    <string name="fragment_settings_card_areas_title">Gebiete</string>
+
+    <string name="fragment_settings_card_areas_nothing_chosen">Nichts ausgewählt (werde alle verwenden)</string>
+    <string name="fragment_settings_card_areas_other">Andere</string>
+
+    <string name="fragment_settings_blocked_database_update">Die Einstellungen können nicht          verändert         werden, während die Datenbank aktualisiert wird.</string>
+
+    <string name="activity_area_list_title">Gebiete auswählen</string>
+
+    <string name="fragment_area_list_unknown">Unbekanntes Gebiet (MCC:<xliff:g example="42" id="mcc" >%1$s</xliff:g>)</string>
+
+    <string name="fragment_database_update_error_no_sources">Sie müssen zuerst Quellen wählen</string>
+    <string name="fragment_database_update_button_settings">Einstellungen öffnen</string>
+
+    <string name="fragment_database_update_error_no_permission">Berechtigung zum Speichern von Dateien erforderlich</string>
+    <string name="fragment_database_update_button_permission_allow">Erlauben</string>
+
+    <string name="fragment_settings_advanced_title">Erweiterte Einstellungen</string>
+
+    <string name="activity_area_list_search_hint">Suchen</string>
+
+    <string name="activity_main_about">Über</string>
+</resources>
+
