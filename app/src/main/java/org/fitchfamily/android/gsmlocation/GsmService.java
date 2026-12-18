@@ -8,7 +8,7 @@ import android.telephony.CellInfo;
 import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyManager;
 import android.util.Log;
-import org.fitchfamily.android.gsmlocation.Settings;
+
 import androidx.annotation.Nullable;
 
 import org.microg.nlp.api.LocationBackendService;
@@ -35,12 +35,25 @@ public class GsmService extends LocationBackendService {
         }
     };
 
+    private void updateTimestamps(@Nullable Location location) {
+        if (location != null) {
+            location.setTime(System.currentTimeMillis());
+            if (Build.VERSION.SDK_INT >= 17) {
+                location.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+            }
+        }
+    }
+
     private synchronized void processCellInfo(@Nullable List<CellInfo> cellInfo) {
         if (th == null || context == null) return;
         Location location = th.getLocationEstimate(cellInfo);
         boolean rememberLastKnownLocation = Settings.with(context).rememberLastKnownLocation();
         if (location != null || !rememberLastKnownLocation) {
             lastKnownLocation = location;
+            updateTimestamps(lastKnownLocation);
+            if (lastKnownLocation != null) {
+                report(lastKnownLocation);
+            }
         }
         if (cellInfo != null && !cellInfo.isEmpty()) {
             seenCellInfoChanged = true;
@@ -78,12 +91,7 @@ public class GsmService extends LocationBackendService {
             processCellInfo(null);
         }
 
-        if (lastKnownLocation != null) {
-            lastKnownLocation.setTime(System.currentTimeMillis());
-            if (Build.VERSION.SDK_INT >= 17) {
-                lastKnownLocation.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
-            }
-        }
+        updateTimestamps(lastKnownLocation);
         return lastKnownLocation;
     }
 
